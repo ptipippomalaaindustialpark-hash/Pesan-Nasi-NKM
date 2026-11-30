@@ -8,6 +8,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="admin.css">
   <title>Pesan Nasi</title>
 </head>
 <body>
@@ -42,10 +43,36 @@
 
     <section class="admin-section" id="admin" hidden>
       <div class="admin-header"><div><p class="eyebrow">PANEL PENERIMA</p><h2>Daftar pesanan</h2></div><button class="back-btn" id="backBtn">← Kembali ke form</button></div>
-      <div class="admin-tools"><label for="filterDate">Tanggal pesanan</label><input id="filterDate" type="date"><span class="order-count" id="orderCount"></span></div>
-      <div id="ordersList" class="orders-list"></div>
+      <section class="admin-login" id="adminLogin">
+        <div class="login-icon">🔐</div><h3>Login admin</h3><p>Masuk dengan akun Firebase Authentication yang UID-nya terdaftar sebagai admin.</p>
+        <form id="adminLoginForm">
+          <label class="field-label" for="adminEmail">Email admin</label>
+          <input id="adminEmail" name="email" type="email" autocomplete="username" required>
+          <label class="field-label" for="adminPassword">Kata sandi</label>
+          <input id="adminPassword" name="password" type="password" autocomplete="current-password" required>
+          <p class="login-message" id="loginMessage" role="status" aria-live="polite"></p>
+          <button class="submit-btn" type="submit">Masuk ke panel admin</button>
+        </form>
+      </section>
+      <div id="adminContent" hidden>
+        <div class="admin-tools"><label for="filterDate">Tanggal pesanan</label><input id="filterDate" type="date"><span class="order-count" id="orderCount"></span><button class="logout-btn" id="logoutBtn" type="button">Logout</button></div>
+        <div id="ordersList" class="orders-list"></div>
+      </div>
     </section>
   </main>
+  <dialog class="edit-dialog" id="editDialog">
+    <form id="editOrderForm">
+      <div class="section-heading"><div><p class="eyebrow">KOREKSI PESANAN</p><h2>Edit pesanan</h2></div><button class="dialog-close" id="cancelEdit" type="button" aria-label="Tutup">×</button></div>
+      <label class="field-label" for="editName">Nama lengkap</label><input id="editName" name="name" type="text" maxlength="80" required>
+      <label class="field-label" for="editDate">Tanggal pesanan</label><input id="editDate" name="date" type="date" required>
+      <div class="edit-meals">
+        <div class="edit-meal"><label for="editPagi">Nasi Pagi</label><select id="editPagi" name="pagi"><option value="">Tidak dipesan</option><option>Ikan</option><option>Ayam</option><option>Telur</option></select><input name="pagiQty" type="number" min="1" max="99" value="1" aria-label="Porsi nasi pagi" disabled></div>
+        <div class="edit-meal"><label for="editSiang">Nasi Siang</label><select id="editSiang" name="siang"><option value="">Tidak dipesan</option><option>Ikan</option><option>Ayam</option><option>Telur</option></select><input name="siangQty" type="number" min="1" max="99" value="1" aria-label="Porsi nasi siang" disabled></div>
+        <div class="edit-meal"><label for="editMalam">Nasi Malam</label><select id="editMalam" name="malam"><option value="">Tidak dipesan</option><option>Ikan</option><option>Ayam</option><option>Telur</option></select><input name="malamQty" type="number" min="1" max="99" value="1" aria-label="Porsi nasi malam" disabled></div>
+      </div>
+      <div class="dialog-actions"><button class="back-btn" id="cancelEditFooter" type="button">Batal</button><button class="submit-btn" type="submit">Simpan perubahan</button></div>
+    </form>
+  </dialog>
   <footer>© <span id="year"></span> PesanNasi <span>•</span> Dibuat dengan 🍚</footer>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="app.js" defer></script>
