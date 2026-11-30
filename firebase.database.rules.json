@@ -1,0 +1,26 @@
+{
+  "rules": {
+    "orders": {
+      ".read": "auth != null && auth.uid === 'yvjbFeiMC5hM8zpunwIL9wZguCI2'",
+      "$orderId": {
+        ".write": "(auth == null && !data.exists() && newData.exists()) || (auth != null && auth.uid === 'GANTI_DENGAN_UID_ADMIN_FIREBASE')",
+        ".validate": "newData.hasChildren(['id', 'nama', 'tanggal', 'dibuat', 'menu'])",
+        "id": { ".validate": "newData.isString()" },
+        "nama": { ".validate": "newData.isString()" },
+        "tanggal": { ".validate": "newData.isString() && newData.val().matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/)" },
+        "dibuat": { ".validate": "newData.isString()" },
+        "menu": {
+          ".validate": "newData.hasChildren() && newData.numChildren() <= 3",
+          "$index": {
+            ".validate": "newData.hasChildren(['name', 'lauk', 'porsi'])",
+            "name": { ".validate": "newData.val() === 'Nasi Pagi' || newData.val() === 'Nasi Siang' || newData.val() === 'Nasi Malam'" },
+            "lauk": { ".validate": "newData.val() === 'Ikan' || newData.val() === 'Ayam' || newData.val() === 'Telur'" },
+            "porsi": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 99" },
+            "$other": { ".validate": false }
+          }
+        },
+        "$other": { ".validate": false }
+      }
+    }
+  }
+}
