@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#176b52">
+  <meta name="description" content="Pesan nasi pagi, siang, dan malam dengan mudah.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <title>Pesan Nasi</title>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#pesan" aria-label="Pesan Nasi, beranda"><span class="brand-icon">🍚</span><span>Pesan<span class="brand-light">Nasi</span></span></a>
+    <button class="install-btn" id="installBtn" hidden>＋ Pasang aplikasi</button>
+  </header>
+
+  <main>
+    <section class="hero" id="pesan">
+      <div class="hero-copy"><p class="eyebrow">MAKAN ENAK, GAK PAKE RIBET</p><h1>Pesan nasi,<br><span>langsung beres.</span></h1><p class="hero-desc">Pilih lauk favoritmu untuk hari ini. Kami siapkan dengan sepenuh hati.</p></div>
+      <div class="hero-art" aria-hidden="true"><span>🍚</span><i>🥬</i></div>
+    </section>
+
+    <section class="order-layout">
+      <form class="order-card" id="orderForm">
+        <div class="section-heading"><div><p class="eyebrow">FORM PEMESANAN</p><h2>Mau makan apa?</h2></div><span class="step-pill">01 / 01</span></div>
+        <label class="field-label" for="name">Nama lengkap</label>
+        <input id="name" name="name" type="text" placeholder="Contoh: Budi Santoso" maxlength="80" autocomplete="name" required>
+        <label class="field-label" for="orderDate">Tanggal pesanan</label>
+        <input id="orderDate" name="date" type="date" required>
+        <div class="meal-list">
+          <div class="meal-row"><div class="meal-name"><span class="meal-icon">🌅</span><div><strong>Nasi Pagi</strong><small>06.00 – 10.00</small></div></div><div class="meal-options"><select name="pagi" aria-label="Lauk Nasi Pagi"><option value="">Pilih lauk</option><option>Ikan</option><option>Ayam</option><option>Telur</option></select><label class="portion"><span class="sr-only">Porsi Nasi Pagi</span><input name="pagiQty" type="number" min="1" max="99" value="1" disabled></label></div></div>
+          <div class="meal-row"><div class="meal-name"><span class="meal-icon">☀️</span><div><strong>Nasi Siang</strong><small>11.00 – 14.00</small></div></div><div class="meal-options"><select name="siang" aria-label="Lauk Nasi Siang"><option value="">Pilih lauk</option><option>Ikan</option><option>Ayam</option><option>Telur</option></select><label class="portion"><span class="sr-only">Porsi Nasi Siang</span><input name="siangQty" type="number" min="1" max="99" value="1" disabled></label></div></div>
+          <div class="meal-row"><div class="meal-name"><span class="meal-icon">🌙</span><div><strong>Nasi Malam</strong><small>17.00 – 21.00</small></div></div><div class="meal-options"><select name="malam" aria-label="Lauk Nasi Malam"><option value="">Pilih lauk</option><option>Ikan</option><option>Ayam</option><option>Telur</option></select><label class="portion"><span class="sr-only">Porsi Nasi Malam</span><input name="malamQty" type="number" min="1" max="99" value="1" disabled></label></div></div>
+        </div>
+        <button class="submit-btn" type="submit">Kirim pesanan <span>→</span></button>
+        <p class="form-note">Pilih setidaknya satu menu. Pesanan tersimpan di perangkat ini.</p>
+      </form>
+      <aside class="info-card"><div class="info-icon">💚</div><h3>Segar setiap hari</h3><p>Menu dan jumlah porsi pesananmu akan dicatat sesuai tanggal yang dipilih.</p><div class="info-divider"></div><div class="info-stat"><span>🍽️</span><p><strong>3 waktu makan</strong><br>Pagi, siang, atau malam</p></div><div class="info-stat"><span>🥘</span><p><strong>3 pilihan lauk</strong><br>Ikan, ayam, atau telur</p></div><div class="admin-hint">Untuk penerima pesanan? <button type="button" id="adminLink">Lihat halaman admin →</button></div></aside>
+    </section>
+
+    <section class="admin-section" id="admin" hidden>
+      <div class="admin-header"><div><p class="eyebrow">PANEL PENERIMA</p><h2>Daftar pesanan</h2></div><button class="back-btn" id="backBtn">← Kembali ke form</button></div>
+      <div class="admin-tools"><label for="filterDate">Tanggal pesanan</label><input id="filterDate" type="date"><span class="order-count" id="orderCount"></span></div>
+      <div id="ordersList" class="orders-list"></div>
+    </section>
+  </main>
+  <footer>© <span id="year"></span> PesanNasi <span>•</span> Dibuat dengan 🍚</footer>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js" defer></script>
+</body>
+</html>
