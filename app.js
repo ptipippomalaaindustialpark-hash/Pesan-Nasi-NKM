@@ -1,8 +1,9 @@
 const FIREBASE_URL = 'https://pesan-nasi-nmk-default-rtdb.asia-southeast1.firebasedatabase.app';
 const FIREBASE_API_KEY = 'AIzaSyCAulSkoKq7l-7asUAvAslCX4uZUpAukro';
-const ADMIN_UID = 'yvjbFeiMC5hM8zpunwIL9wZguCI2';
+const ADMIN_UID = 'GANTI_DENGAN_UID_ADMIN_FIREBASE';
 const AUTH_URL = 'https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword';
 const TOKEN_URL = 'https://securetoken.googleapis.com/v1/token';
+const ADMIN_SESSION_KEY = 'pesanNasiAdminSession';
 
 const form = document.querySelector('#orderForm');
 const dateInput = document.querySelector('#orderDate');
@@ -16,6 +17,29 @@ const loginPanel = document.querySelector('#adminLogin');
 const adminContent = document.querySelector('#adminContent');
 const meals = [{ key: 'pagi', title: 'Nasi Pagi' }, { key: 'siang', title: 'Nasi Siang' }, { key: 'malam', title: 'Nasi Malam' }];
 let adminSession = null;
+
+function saveAdminSession() {
+  try {
+    if (adminSession) sessionStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify(adminSession));
+    else sessionStorage.removeItem(ADMIN_SESSION_KEY);
+  } catch { /* Browser storage may be unavailable; login still works for this page load. */ }
+}
+function restoreAdminSession() {
+  try {
+    const saved = sessionStorage.getItem(ADMIN_SESSION_KEY);
+    if (!saved) return;
+    const session = JSON.parse(saved);
+    if (session.uid !== ADMIN_UID || !session.idToken || !session.refreshToken) {
+      sessionStorage.removeItem(ADMIN_SESSION_KEY);
+      return;
+    }
+    adminSession = session;
+    setAdmin(true);
+  } catch {
+    adminSession = null;
+    try { sessionStorage.removeItem(ADMIN_SESSION_KEY); } catch { /* Ignore unavailable storage. */ }
+  }
+}
 
 function localDate() {
   const now = new Date();
@@ -46,6 +70,7 @@ async function signIn(email, password) {
   if (!response.ok) throw new Error(authErrorMessage(result.error?.message));
   if (result.localId !== ADMIN_UID) throw new Error('Akun ini tidak memiliki akses admin.');
   adminSession = { uid: result.localId, idToken: result.idToken, refreshToken: result.refreshToken, expiresAt: Date.now() + Number(result.expiresIn) * 1000 };
+  saveAdminSession();
 }
 async function getAdminToken() {
   if (!adminSession) throw new Error('Silakan login sebagai admin terlebih dahulu.');
@@ -55,12 +80,14 @@ async function getAdminToken() {
   const result = await response.json();
   if (!response.ok) {
     adminSession = null;
+    saveAdminSession();
     updateAdminView();
     throw new Error('Sesi admin berakhir. Silakan login kembali.');
   }
   adminSession.idToken = result.id_token;
   adminSession.refreshToken = result.refresh_token;
   adminSession.expiresAt = Date.now() + Number(result.expires_in) * 1000;
+  saveAdminSession();
   return adminSession.idToken;
 }
 function databaseUrl(path, token) {
@@ -250,11 +277,12 @@ loginForm.addEventListener('submit', async (event) => {
     loginForm.reset();
     message.textContent = '';
     updateAdminView();
-  } catch (error) { adminSession = null; message.textContent = error.message; }
+  } catch (error) { adminSession = null; saveAdminSession(); message.textContent = error.message; }
   finally { button.disabled = false; }
 });
 document.querySelector('#logoutBtn').addEventListener('click', () => {
   adminSession = null;
+  saveAdminSession();
   updateAdminView();
   showToast('Anda sudah logout.');
 });
@@ -275,3 +303,4 @@ document.querySelector('#installBtn').addEventListener('click', async () => {
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
   window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
 }
+restoreAdminSession();

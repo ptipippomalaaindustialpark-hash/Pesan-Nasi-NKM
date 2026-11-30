@@ -16,6 +16,6 @@ Web API Key Firebase memang terlihat di aplikasi web. Jangan pernah menaruh kata
 
 ## Panel admin
 
-Pilih **Lihat halaman admin**, lalu login memakai email dan kata sandi akun Firebase admin yang UID-nya sudah dikonfigurasi. Admin dapat menyaring berdasarkan tanggal, mengubah nama/tanggal/menu/porsi, atau menghapus pesanan. Aplikasi meminta konfirmasi sebelum menghapus. Perubahan langsung dikirim ke Realtime Database.
+Pilih **Lihat halaman admin**, lalu login memakai email dan kata sandi akun Firebase admin yang UID-nya sudah dikonfigurasi. Sesi admin dipulihkan setelah reload pada tab browser yang sama; pilih **Logout** untuk menghapus sesi. Admin dapat menyaring berdasarkan tanggal, mengubah nama/tanggal/menu/porsi, atau menghapus pesanan. Aplikasi meminta konfirmasi sebelum menghapus. Perubahan langsung dikirim ke Realtime Database.
 
 Jika muncul pesan akses ditolak, cocokkan UID admin dalam `app.js` dengan UID di Database Rules dan periksa bahwa Rules sudah dipublikasikan. Pengguna yang tidak login tidak akan dapat membaca daftar pesanan sekalipun mereka mengetahui URL database.
