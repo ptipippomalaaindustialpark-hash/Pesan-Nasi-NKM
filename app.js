@@ -1,6 +1,6 @@
 const FIREBASE_URL = 'https://pesan-nasi-nmk-default-rtdb.asia-southeast1.firebasedatabase.app';
 const FIREBASE_API_KEY = 'AIzaSyCAulSkoKq7l-7asUAvAslCX4uZUpAukro';
-const ADMIN_UID = 'GANTI_DENGAN_UID_ADMIN_FIREBASE';
+const ADMIN_UID = 'yvjbFeiMC5hM8zpunwIL9wZguCI2';
 const AUTH_URL = 'https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword';
 const TOKEN_URL = 'https://securetoken.googleapis.com/v1/token';
 const ADMIN_SESSION_KEY = 'pesanNasiAdminSession';

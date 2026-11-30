@@ -1,9 +1,9 @@
 {
   "rules": {
     "orders": {
-      ".read": "auth != null && auth.uid === 'GANTI_DENGAN_UID_ADMIN_FIREBASE'",
+      ".read": "auth != null && auth.uid === 'yvjbFeiMC5hM8zpunwIL9wZguCI2'",
       "$orderId": {
-        ".write": "(auth == null && !data.exists() && newData.exists()) || (auth != null && auth.uid === 'GANTI_DENGAN_UID_ADMIN_FIREBASE')",
+        ".write": "(auth == null && !data.exists() && newData.exists()) || (auth != null && auth.uid === 'yvjbFeiMC5hM8zpunwIL9wZguCI2')",
         ".validate": "newData.hasChildren(['id', 'nama', 'tanggal', 'dibuat', 'menu'])",
         "id": { ".validate": "newData.isString()" },
         "nama": { ".validate": "newData.isString()" },
