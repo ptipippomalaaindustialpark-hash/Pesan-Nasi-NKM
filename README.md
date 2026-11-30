@@ -1,20 +1,21 @@
-# PesanNasi
+# PesanNasi NKM
 
-Aplikasi pemesanan nasi berbahasa Indonesia dalam format PWA (web app yang dapat dipasang dari browser Android).
+Aplikasi pemesanan nasi PWA dengan Firebase Realtime Database. Pelanggan dapat mengirim pesanan tanpa login; panel admin memerlukan akun Firebase Authentication yang UID-nya diizinkan oleh Database Rules.
 
-## Fitur
+## Konfigurasi Firebase
 
-- Form nama lengkap dan tanggal pesanan.
-- Nasi Pagi, Nasi Siang, dan Nasi Malam; pilih lauk Ikan, Ayam, atau Telur, lalu isi jumlah porsi.
-- Panel penerima pesanan dengan filter tanggal.
-- Penyimpanan lokal di browser dan akses dasar saat offline setelah aplikasi dibuka pertama kali.
+1. Di Firebase Console, buka **Authentication → Sign-in method** dan aktifkan **Email/Password**.
+2. Buat akun admin melalui **Authentication → Users**. Jangan membuat halaman pendaftaran admin publik.
+3. Web App `PesanNasi-NKM Web` sudah didaftarkan. Web API Key-nya sudah dimasukkan ke `app.js`. Setelah membuat user admin, salin UID akun tersebut dari daftar Users.
+4. Di `app.js`, ganti `GANTI_DENGAN_UID_ADMIN_FIREBASE` dengan UID akun admin.
+5. Di `firebase.database.rules.json`, ganti setiap `GANTI_DENGAN_UID_ADMIN_FIREBASE` dengan UID admin yang sama.
+6. Buka **Realtime Database → Rules**, tempel isi berkas `firebase.database.rules.json`, lalu **Publish**. Setelah rules dipasang, pembacaan data hanya diizinkan untuk UID admin. Pelanggan tanpa login hanya dapat menambahkan pesanan baru; mereka tidak dapat membaca, mengedit, atau menghapus pesanan.
+7. Unggah pembaruan `app.js`, `index.html`, `style.css`, `admin.css`, `sw.js`, dan `firebase.database.rules.json` ke repository/hosting Anda. Firebase Rules dipasang terpisah di Firebase Console; file Rules di repository tidak otomatis mengubah Firebase.
 
-## Menjalankan dan memasang di Android
+Web API Key Firebase memang terlihat di aplikasi web. Jangan pernah menaruh kata sandi admin atau service account key di repository. Perlindungan akses data dilakukan oleh Authentication dan Realtime Database Rules.
 
-PWA harus disajikan melalui HTTPS agar dapat dipasang. Unggah seluruh isi folder ini ke hosting web statis ber-HTTPS, buka alamatnya di Chrome Android, lalu pilih **Pasang aplikasi** (atau menu Chrome → **Tambahkan ke layar utama**). Tombol pasang di halaman muncul saat Chrome menawarkan pemasangan.
+## Panel admin
 
-Untuk mencoba di komputer, jalankan server web lokal pada folder ini dan buka dari browser. Membuka `index.html` langsung lewat `file://` tidak mengaktifkan service worker atau pemasangan PWA.
+Pilih **Lihat halaman admin**, lalu login memakai email dan kata sandi akun Firebase admin yang UID-nya sudah dikonfigurasi. Admin dapat menyaring berdasarkan tanggal, mengubah nama/tanggal/menu/porsi, atau menghapus pesanan. Aplikasi meminta konfirmasi sebelum menghapus. Perubahan langsung dikirim ke Realtime Database.
 
-## Penyimpanan pesanan
-
-Pesanan saat ini disimpan di `localStorage` perangkat/browser yang digunakan. Karena itu, panel admin hanya menampilkan pesanan yang dibuat di browser yang sama. Agar pesanan pelanggan otomatis terkumpul pada perangkat admin, aplikasi perlu dihubungkan ke backend/database bersama dan diberi akses online.
+Jika muncul pesan akses ditolak, cocokkan UID admin dalam `app.js` dengan UID di Database Rules dan periksa bahwa Rules sudah dipublikasikan. Pengguna yang tidak login tidak akan dapat membaca daftar pesanan sekalipun mereka mengetahui URL database.
