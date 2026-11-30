@@ -1,4 +1,4 @@
-const FIREBASE_URL = 'https://console.firebase.google.com/project/pesan-nasi-nmk/database/pesan-nasi-nmk-default-rtdb/data/~2F'; // Contoh: https://firebasedatabase.app
+const FIREBASE_URL = 'https://pesan-nasi-nmk-default-rtdb.asia-southeast1.firebasedatabase.app'; // Contoh: https://firebasedatabase.app
 
 const form = document.querySelector('#orderForm');
 const dateInput = document.querySelector('#orderDate');
