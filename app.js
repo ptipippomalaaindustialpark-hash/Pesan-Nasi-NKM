@@ -1,4 +1,5 @@
-const STORAGE_KEY = 'pesan-nasi-orders-v1';
+const FIREBASE_URL = 'https://console.firebase.google.com/project/pesan-nasi-nmk/database/pesan-nasi-nmk-default-rtdb/data/~2F'; // Contoh: https://firebasedatabase.app
+
 const form = document.querySelector('#orderForm');
 const dateInput = document.querySelector('#orderDate');
 const filterDate = document.querySelector('#filterDate');
@@ -12,9 +13,16 @@ function localDate() {
   const now = new Date();
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 }
-function readOrders() {
-  try { const value = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); return Array.isArray(value) ? value : []; }
-  catch { return []; }
+async function readOrders() {
+  try {
+    const res = await fetch(`${FIREBASE_URL}/orders.json`);
+    const data = await res.json();
+    if (!data) return [];
+    return Object.values(data);
+  } catch {
+    showToast('Gagal memuat data pesanan. Periksa koneksi internet.');
+    return [];
+  }
 }
 function formatDate(value) {
   return new Date(`${value}T12:00:00`).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
@@ -40,7 +48,7 @@ for (const meal of meals) {
   });
 }
 
-form.addEventListener('submit', (event) => {
+form.addEventListener('submit', async (event) => {
   event.preventDefault();
   if (!form.reportValidity()) return;
   const selectedMeals = meals.filter((meal) => form.elements[meal.key].value).map((meal) => ({
@@ -52,21 +60,48 @@ form.addEventListener('submit', (event) => {
     showToast('Pilih setidaknya satu menu terlebih dahulu.');
     return;
   }
-  const order = { id: crypto.randomUUID?.() || `${Date.now()}-${Math.random()}`, nama: form.elements.name.value.trim(), tanggal: dateInput.value, dibuat: new Date().toISOString(), menu: selectedMeals };
-  const orders = readOrders();
-  orders.push(order);
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(orders)); }
-  catch { showToast('Penyimpanan perangkat penuh. Pesanan belum tersimpan.'); return; }
-  form.reset();
-  dateInput.value = localDate();
-  for (const meal of meals) form.elements[`${meal.key}Qty`].disabled = true;
-  showToast(`Terima kasih, ${order.nama}! Pesanan berhasil disimpan.`);
+
+  const submitBtn = form.querySelector('.submit-btn');
+  const originalBtnHtml = submitBtn.innerHTML;
+  submitBtn.disabled = true;
+  submitBtn.textContent = 'Mengirim pesanan...';
+
+  const order = {
+    id: crypto.randomUUID?.() || `${Date.now()}-${Math.random()}`,
+    nama: form.elements.name.value.trim(),
+    tanggal: dateInput.value,
+    dibuat: new Date().toISOString(),
+    menu: selectedMeals
+  };
+
+  try {
+    const response = await fetch(`${FIREBASE_URL}/orders.json`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(order)
+    });
+    if (!response.ok) throw new Error('Gagal');
+    
+    form.reset();
+    dateInput.value = localDate();
+    for (const meal of meals) form.elements[`${meal.key}Qty`].disabled = true;
+    showToast(`Terima kasih, ${order.nama}! Pesanan berhasil dikirim.`);
+  } catch {
+    showToast('Gagal mengirim pesanan. Periksa koneksi internet Anda.');
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.innerHTML = originalBtnHtml;
+  }
 });
 
-function renderOrders() {
-  const orders = readOrders().filter((order) => order.tanggal === filterDate.value).sort((a, b) => a.dibuat.localeCompare(b.dibuat));
-  document.querySelector('#orderCount').textContent = `${orders.length} pesanan`;
+async function renderOrders() {
   const list = document.querySelector('#ordersList');
+  list.innerHTML = '<div class="empty-state"><p>Memuat pesanan...</p></div>';
+  
+  const allOrders = await readOrders();
+  const orders = allOrders.filter((order) => order.tanggal === filterDate.value).sort((a, b) => a.dibuat.localeCompare(b.dibuat));
+  document.querySelector('#orderCount').textContent = `${orders.length} pesanan`;
+  
   if (!orders.length) {
     list.innerHTML = '<div class="empty-state"><span>🧾</span><strong>Belum ada pesanan</strong><p>Pesanan untuk tanggal ini akan tampil di sini.</p></div>';
     return;
@@ -77,6 +112,7 @@ function renderOrders() {
     return `<article class="order-item"><div><h3>${escapeHtml(order.nama)}</h3><div class="order-menu">${tags}</div></div><div class="order-total">${total} porsi total</div></article>`;
   }).join('');
 }
+
 function escapeHtml(text) {
   return String(text).replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 }
